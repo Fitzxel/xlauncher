@@ -57,17 +57,29 @@ pub async fn login() -> Result<()> {
     let http = reqwest::Client::new();
 
     // ── Step 1: request device code ───────────────────────────────────────────
-    let dc: DeviceCodeResponse = http
+    let dc_resp = http
         .post(DEVICE_CODE_URL)
         .form(&[
             ("client_id", client_id.as_str()),
             ("scope", "XboxLive.signin offline_access"),
         ])
         .send()
-        .await?
-        .error_for_status()?
-        .json()
         .await?;
+
+    if !dc_resp.status().is_success() {
+        let status = dc_resp.status();
+        let body = dc_resp.text().await.unwrap_or_default();
+        return Err(Error::Other(format!(
+            "Device code request failed ({status}).\n\
+             Body: {body}\n\n\
+             Check:\n\
+             • App registration → Authentication → \"Allow public client flows\" = Yes\n\
+             • Supported account types = \"Personal Microsoft accounts only\"\n\
+             • The client-id matches your app registration"
+        )));
+    }
+
+    let dc: DeviceCodeResponse = dc_resp.json().await?;
 
     println!(
         "Open this URL in your browser:\n  {}\n\nEnter code: {}",
@@ -115,19 +127,29 @@ pub async fn login() -> Result<()> {
     let mc_token = flow
         .exchange_microsoft_token(&msa_access_token)
         .await
-        .map_err(|e| Error::Other(e.to_string()))?;
+        .map_err(|e| Error::Other(format!("Minecraft token exchange failed: {e}\n\
+             (The account may not own Minecraft Java Edition)")))?;
 
     let minecraft_access_token = mc_token.access_token().as_ref().to_owned();
 
     // ── Step 4: get Minecraft profile (real UUID + username) ──────────────────
-    let profile: McProfile = http
+    let profile_resp = http
         .get(MC_PROFILE_URL)
         .bearer_auth(&minecraft_access_token)
         .send()
-        .await?
-        .error_for_status()?
-        .json()
         .await?;
+
+    if !profile_resp.status().is_success() {
+        let status = profile_resp.status();
+        let body = profile_resp.text().await.unwrap_or_default();
+        return Err(Error::Other(format!(
+            "Minecraft profile fetch failed ({status}).\n\
+             Body: {body}\n\n\
+             The account may not own Minecraft Java Edition."
+        )));
+    }
+
+    let profile: McProfile = profile_resp.json().await?;
 
     // Mojang returns UUID without dashes — add them back.
     let uuid = format_uuid(&profile.id);
