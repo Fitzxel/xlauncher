@@ -46,12 +46,18 @@ pub async fn login() -> Result<()> {
     let mut cfg = config::load_global_config().await?;
 
     let client_id = cfg.azure_client_id.clone().ok_or_else(|| {
-        Error::Other(
-            "Azure client ID not configured.\n\
-             Register an app at https://portal.azure.com, then run:\n\
-             \n  xlauncher config set azure-client-id <your-client-id>\n"
-                .into(),
-        )
+        Error::Other(concat!(
+            "Azure client ID not configured. To use `auth login` you need to register an app:\n\n",
+            "1. Go to https://portal.azure.com → App registrations → New registration\n",
+            "   • Supported account types: \"Personal Microsoft accounts only\"\n\n",
+            "2. Authentication tab:\n",
+            "   • Add platform → Mobile and desktop applications\n",
+            "   • Advanced settings → Allow public client flows: Yes\n\n",
+            "3. Register your app with Mojang:\n",
+            "   https://help.minecraft.net/hc/en-us/articles/16254801392141\n\n",
+            "Then run:\n",
+            "   xlauncher config set azure-client-id <your-client-id>\n",
+        ).into())
     })?;
 
     let http = reqwest::Client::new();
@@ -75,6 +81,7 @@ pub async fn login() -> Result<()> {
              Check:\n\
              • App registration → Authentication → \"Allow public client flows\" = Yes\n\
              • Supported account types = \"Personal Microsoft accounts only\"\n\
+             • App registered with Mojang API (https://help.minecraft.net/hc/en-us/articles/16254801392141)\n\
              • The client-id matches your app registration"
         )));
     }
@@ -127,8 +134,18 @@ pub async fn login() -> Result<()> {
     let mc_token = flow
         .exchange_microsoft_token(&msa_access_token)
         .await
-        .map_err(|e| Error::Other(format!("Minecraft token exchange failed: {e}\n\
-             (The account may not own Minecraft Java Edition)")))?;
+        .map_err(|e| {
+            let hint = if e.to_string().contains("403") {
+                "\n\nThe Microsoft account used does not have a Minecraft: Java Edition \
+                 entitlement.\nVerify ownership at https://minecraft.net — make sure you're \
+                 logged in with the same account and Java Edition appears in your profile."
+            } else if e.to_string().contains("xbox") || e.to_string().contains("Xbox") {
+                "\n\nNo Xbox profile found. Create one at https://xbox.com before retrying."
+            } else {
+                ""
+            };
+            Error::Other(format!("Minecraft token exchange failed: {e}{hint}"))
+        })?;
 
     let minecraft_access_token = mc_token.access_token().as_ref().to_owned();
 
