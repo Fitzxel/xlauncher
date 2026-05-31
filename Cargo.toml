@@ -3,13 +3,14 @@ name = "xlauncher"
 version = "0.1.0"
 edition = "2021"
 description = "A CLI Minecraft launcher powered by minecraft-java-rs-core"
+exclude = ["logs/", "minecraft/"]
 
 [[bin]]
 name = "xlauncher"
 path = "src/main.rs"
 
 [dependencies]
-minecraft-java-rs-core = { path = "../minecraft-java-rs-core" }
+minecraft-java-rs-core = "0.1"
 tokio = { version = "1", features = ["full"] }
 clap = { version = "4", features = ["derive"] }
 serde = { version = "1", features = ["derive"] }
