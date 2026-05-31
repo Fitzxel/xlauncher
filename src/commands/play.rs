@@ -6,6 +6,7 @@ use minecraft_java_rs_core::{
         LaunchEvent, Launcher,
     },
     models::{loader::LoaderType, minecraft::Authenticator},
+    utils::auth::offline_uuid,
 };
 use tokio::sync::mpsc;
 
@@ -20,13 +21,20 @@ pub async fn play(name: String, username_override: Option<String>) -> Result<()>
 
     let username = username_override.unwrap_or_else(|| global.player.username.clone());
 
+    let is_offline = global.player.access_token.is_empty();
+    let (access_token, uuid, bypass_offline) = if is_offline {
+        (String::from("offline"), offline_uuid(&username), true)
+    } else {
+        (global.player.access_token.clone(), global.player.uuid.clone(), false)
+    };
+
     let options = LaunchOptions {
         path: global.minecraft_dir.clone(),
         version: inst.version.clone(),
         authenticator: Authenticator {
-            access_token: global.player.access_token.clone(),
+            access_token,
             name: username,
-            uuid: global.player.uuid.clone(),
+            uuid,
             xbox_account: None,
             user_properties: None,
             client_id: None,
@@ -49,7 +57,7 @@ pub async fn play(name: String, username_override: Option<String>) -> Result<()>
         url: None,
         mcp: None,
         intel_enabled_mac: false,
-        bypass_offline: false,
+        bypass_offline,
     };
 
     let (tx, mut rx) = mpsc::channel(128);

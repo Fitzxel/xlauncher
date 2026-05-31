@@ -4,7 +4,7 @@ mod config;
 mod error;
 
 use clap::Parser;
-use cli::{Cli, Command, ListTarget};
+use cli::{AuthTarget, Cli, Command, ConfigTarget, ListTarget};
 
 #[tokio::main]
 async fn main() {
@@ -28,5 +28,14 @@ async fn run(cli: Cli) -> error::Result<()> {
         }
         Command::Remove { name, force } => commands::remove::remove(name, force).await,
         Command::Play { name, username } => commands::play::play(name, username).await,
+        Command::Config { target } => match target {
+            ConfigTarget::Show => commands::config::show().await,
+            ConfigTarget::Set { key, value } => commands::config::set(key, value).await,
+        },
+        Command::Auth { target } => match target {
+            AuthTarget::Login => commands::auth::login().await,
+            AuthTarget::Logout => commands::auth::logout().await,
+            AuthTarget::Status => commands::auth::status().await,
+        },
     }
 }

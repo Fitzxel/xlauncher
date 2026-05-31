@@ -13,6 +13,12 @@ pub struct GlobalConfig {
     pub player: PlayerConfig,
     #[serde(default = "default_download_concurrency")]
     pub download_concurrency: u32,
+    #[serde(default = "default_memory_min")]
+    pub default_memory_min: String,
+    #[serde(default = "default_memory_max")]
+    pub default_memory_max: String,
+    #[serde(default)]
+    pub azure_client_id: Option<String>,
 }
 
 fn default_download_concurrency() -> u32 { 400 }
@@ -34,6 +40,9 @@ impl Default for GlobalConfig {
                 uuid: "00000000-0000-0000-0000-000000000001".into(),
             },
             download_concurrency: default_download_concurrency(),
+            default_memory_min: default_memory_min(),
+            default_memory_max: default_memory_max(),
+            azure_client_id: None,
         }
     }
 }

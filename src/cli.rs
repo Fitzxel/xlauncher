@@ -31,12 +31,12 @@ pub enum Command {
         /// Loader build (default: latest)
         #[arg(long, default_value = "latest")]
         loader_build: String,
-        /// Minimum JVM memory (default: 1G)
-        #[arg(long, alias = "min-mem", default_value = "1G")]
-        memory_min: String,
-        /// Maximum JVM memory (default: 2G)
-        #[arg(long, alias = "max-mem", default_value = "2G")]
-        memory_max: String,
+        /// Min JVM memory (default: from global config)
+        #[arg(long, alias = "min-mem")]
+        memory_min: Option<String>,
+        /// Max JVM memory (default: from global config)
+        #[arg(long, alias = "max-mem")]
+        memory_max: Option<String>,
     },
     /// Remove an instance
     Remove {
@@ -53,6 +53,16 @@ pub enum Command {
         /// Override player username
         #[arg(long)]
         username: Option<String>,
+    },
+    /// Show or edit global configuration
+    Config {
+        #[command(subcommand)]
+        target: ConfigTarget,
+    },
+    /// Manage Microsoft authentication
+    Auth {
+        #[command(subcommand)]
+        target: AuthTarget,
     },
 }
 
@@ -74,4 +84,28 @@ pub enum ListTarget {
     },
     /// List configured instances
     Instances,
+}
+
+#[derive(Subcommand)]
+pub enum ConfigTarget {
+    /// Print current configuration
+    Show,
+    /// Set a configuration value
+    Set {
+        /// Key: username, uuid, memory-min, memory-max, download-concurrency,
+        ///      minecraft-dir, azure-client-id
+        key: String,
+        /// New value
+        value: String,
+    },
+}
+
+#[derive(Subcommand)]
+pub enum AuthTarget {
+    /// Log in with a Microsoft account (device code flow)
+    Login,
+    /// Log out and return to offline mode
+    Logout,
+    /// Show current authentication state
+    Status,
 }

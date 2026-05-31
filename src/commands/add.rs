@@ -12,8 +12,8 @@ pub async fn add(
     name: Option<String>,
     loader: Option<String>,
     loader_build: String,
-    memory_min: String,
-    memory_max: String,
+    memory_min: Option<String>,
+    memory_max: Option<String>,
 ) -> Result<()> {
     if let Some(ref l) = loader {
         if !VALID_LOADERS.contains(&l.as_str()) {
@@ -36,6 +36,10 @@ pub async fn add(
     if existing.exists() {
         return Err(Error::InstanceExists(name));
     }
+
+    let global = config::load_global_config().await?;
+    let memory_min = memory_min.unwrap_or(global.default_memory_min);
+    let memory_max = memory_max.unwrap_or(global.default_memory_max);
 
     let inst = InstanceConfig {
         name: name.clone(),

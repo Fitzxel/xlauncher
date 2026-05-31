@@ -56,11 +56,13 @@ xlauncher/
 - [x] `xlauncher play <name> [--username]`
 
 ### Phase 2 — Auth & Config CLI
-- [ ] `xlauncher config set username <name>`
-- [ ] `xlauncher config set memory-max <value>`
-- [ ] `xlauncher config show`
-- [ ] Microsoft OAuth flow (`xlauncher auth login` / `xlauncher auth logout`)
-- [ ] Offline UUID derivation from username (Java name-UUID algorithm)
+- [x] `xlauncher config set username <name>`
+- [x] `xlauncher config set memory-max <value>` (+ memory-min, download-concurrency, minecraft-dir, azure-client-id, uuid)
+- [x] `xlauncher config show`
+- [x] Microsoft OAuth flow (`xlauncher auth login` / `xlauncher auth logout` / `xlauncher auth status`)
+- [x] Offline UUID derivation from username (`minecraft_java_rs_core::utils::auth::offline_uuid`)
+- [x] Auto offline mode in `play` (bypass_offline + offline UUID when no token)
+- [x] `add` uses global default memory when --memory-min/max not specified
 
 ### Phase 3 — Instance Management
 - [ ] `xlauncher instance edit <name>` — edit loader/memory/version
