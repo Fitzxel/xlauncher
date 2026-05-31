@@ -58,12 +58,17 @@ pub enum Command {
 
 #[derive(Subcommand)]
 pub enum ListTarget {
-    /// List available Minecraft versions from Mojang
+    /// List installed versions; use --remote for Mojang catalog
     Versions {
-        /// Include snapshot versions
+        /// Version range filter (e.g. "1.20" shows 1.20, 1.20.1, 1.20.2 …)
+        filter: Option<String>,
+        /// List from Mojang instead of local installs
+        #[arg(long)]
+        remote: bool,
+        /// Include snapshots (only with --remote)
         #[arg(short, long)]
         snapshots: bool,
-        /// Number of versions to show (default: 20)
+        /// Max results (only with --remote, default: 20)
         #[arg(short, long, default_value = "20")]
         limit: usize,
     },

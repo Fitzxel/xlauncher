@@ -18,8 +18,8 @@ async fn main() {
 async fn run(cli: Cli) -> error::Result<()> {
     match cli.command {
         Command::List { target } => match target {
-            ListTarget::Versions { snapshots, limit } => {
-                commands::list::versions(snapshots, limit).await
+            ListTarget::Versions { filter, remote, snapshots, limit } => {
+                commands::list::versions(filter, remote, snapshots, limit).await
             }
             ListTarget::Instances => commands::list::instances().await,
         },
