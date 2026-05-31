@@ -33,7 +33,7 @@ pub async fn play(name: String, username_override: Option<String>) -> Result<()>
             client_token: None,
         },
         timeout_secs: 30,
-        download_concurrency: 8,
+        download_concurrency: global.download_concurrency,
         verify_concurrency: 4,
         memory: MemoryConfig {
             min: inst.memory_min.clone(),

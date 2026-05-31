@@ -32,10 +32,10 @@ pub enum Command {
         #[arg(long, default_value = "latest")]
         loader_build: String,
         /// Minimum JVM memory (default: 1G)
-        #[arg(long, default_value = "1G")]
+        #[arg(long, alias = "min-mem", default_value = "1G")]
         memory_min: String,
         /// Maximum JVM memory (default: 2G)
-        #[arg(long, default_value = "2G")]
+        #[arg(long, alias = "max-mem", default_value = "2G")]
         memory_max: String,
     },
     /// Remove an instance

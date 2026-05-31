@@ -11,7 +11,11 @@ use crate::error::{Error, Result};
 pub struct GlobalConfig {
     pub minecraft_dir: PathBuf,
     pub player: PlayerConfig,
+    #[serde(default = "default_download_concurrency")]
+    pub download_concurrency: u32,
 }
+
+fn default_download_concurrency() -> u32 { 400 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct PlayerConfig {
@@ -29,6 +33,7 @@ impl Default for GlobalConfig {
                 access_token: String::new(),
                 uuid: "00000000-0000-0000-0000-000000000001".into(),
             },
+            download_concurrency: default_download_concurrency(),
         }
     }
 }
