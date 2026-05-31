@@ -1,4 +1,5 @@
 use chrono::Utc;
+use minecraft_java_rs_core::models::minecraft::MojangVersionManifest;
 
 use crate::{
     config::{self, InstanceConfig},
@@ -6,10 +7,12 @@ use crate::{
 };
 
 const VALID_LOADERS: &[&str] = &["fabric", "forge", "neoforge", "quilt", "legacyfabric"];
+const VERSION_MANIFEST: &str =
+    "https://launchermeta.mojang.com/mc/game/version_manifest_v2.json";
 
 pub async fn add(
-    version: String,
-    name: Option<String>,
+    name: String,
+    version: Option<String>,
     loader: Option<String>,
     loader_build: String,
     memory_min: Option<String>,
@@ -25,12 +28,21 @@ pub async fn add(
         }
     }
 
-    let name = name.unwrap_or_else(|| {
-        loader
-            .as_deref()
-            .map(|l| format!("{}-{}", l, version))
-            .unwrap_or_else(|| version.clone())
-    });
+    let version = match version {
+        Some(v) => v,
+        None => {
+            let client = reqwest::Client::new();
+            let manifest: MojangVersionManifest = client
+                .get(VERSION_MANIFEST)
+                .send()
+                .await?
+                .json()
+                .await?;
+            let latest = manifest.latest.release.clone();
+            println!("No version specified — using latest release: {latest}");
+            latest
+        }
+    };
 
     let existing = config::instance_dir(&name).join("instance.json");
     if existing.exists() {

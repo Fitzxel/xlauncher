@@ -109,7 +109,7 @@ async fn remote_versions(filter: Option<&str>, snapshots: bool, limit: usize) ->
 pub async fn instances() -> Result<()> {
     let list = config::list_instances().await?;
     if list.is_empty() {
-        println!("No instances found. Use `xlauncher add <version>` to create one.");
+        println!("No instances found. Use `xlauncher add <name>` to create one.");
         return Ok(());
     }
 

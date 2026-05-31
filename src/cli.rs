@@ -20,11 +20,11 @@ pub enum Command {
     },
     /// Create a new instance
     Add {
-        /// Minecraft version (e.g. 1.20.1, latest_release, latest_snapshot)
-        version: String,
-        /// Instance name (defaults to "<loader>-<version>" or "<version>")
-        #[arg(short, long)]
-        name: Option<String>,
+        /// Instance name
+        name: String,
+        /// Minecraft version (default: latest release)
+        #[arg(short = 'v', long)]
+        version: Option<String>,
         /// Mod loader: fabric, forge, neoforge, quilt, legacyfabric
         #[arg(short, long)]
         loader: Option<String>,

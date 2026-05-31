@@ -4,8 +4,8 @@ CLI-first Minecraft launcher powered by [`minecraft-java-rs-core`](https://githu
 
 ```
 xlauncher list versions
-xlauncher add 1.21.4
-xlauncher play 1.21.4
+xlauncher add my-instance
+xlauncher play my-instance
 ```
 
 ## Build & install
@@ -20,7 +20,7 @@ cargo install --path .
 |---|---|
 | `list versions [filter]` | Show installed versions (`--remote` to fetch from Mojang, `--snapshots`) |
 | `list instances` | Show all instances |
-| `add <version>` | Create a new instance (`--name`, `--loader fabric`, `--min-mem 2G`, `--max-mem 4G`) |
+| `add <name>` | Create a new instance (`-v 1.21.4`, `--loader fabric`, `--min-mem 2G`, `--max-mem 4G`); defaults to latest release |
 | `remove <name>` | Delete an instance (`--force` skips confirmation) |
 | `play <name>` | Download (if needed) and launch an instance |
 | `config show` | Show all settings |

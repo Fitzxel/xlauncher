@@ -23,8 +23,8 @@ async fn run(cli: Cli) -> error::Result<()> {
             }
             ListTarget::Instances => commands::list::instances().await,
         },
-        Command::Add { version, name, loader, loader_build, memory_min, memory_max } => {
-            commands::add::add(version, name, loader, loader_build, memory_min, memory_max).await
+        Command::Add { name, version, loader, loader_build, memory_min, memory_max } => {
+            commands::add::add(name, version, loader, loader_build, memory_min, memory_max).await
         }
         Command::Remove { name, force } => commands::remove::remove(name, force).await,
         Command::Play { name, username } => commands::play::play(name, username).await,
